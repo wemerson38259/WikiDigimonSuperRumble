@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Explore a Digimon Super Rumble wiki with information on every Digimon, helping players quickly find details and learn more about the game.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
