@@ -40,6 +40,8 @@ react(),
       host: process.env.FIGMA_DEV_SERVER_HOST || '0.0.0.0',
       port: parseInt(process.env.PORT || '8443'),
       strictPort: true,
+      // API Node (pnpm api) roda em outra porta; em dev o front chama /api no mesmo endereço.
+      proxy: { '/api': `http://localhost:${process.env.API_PORT || 3001}` },
       // Tool files are separate from application source and must not trigger preview updates.
       watch: {
         ignored: ['**/.figma/**'],
