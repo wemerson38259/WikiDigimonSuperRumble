@@ -35,6 +35,12 @@ const stages = [
 ] as const
 type Stage = typeof stages[number]['name']
 type Attribute = 'Vacina' | 'Dados' | 'Vírus'
+const elements = ['Água', 'Fogo', 'Terra', 'Luz', 'Trevas', 'Gelo', 'Vento', 'Metal', 'Planta', 'Físico', 'Trovão'] as const
+const skillSlots = [['skill1', 'Skill 1'], ['skill2', 'Skill 2'], ['skill3', 'Skill 3']] as const
+const skillEffects = [['cc', 'CC'], ['dot', 'DoT'], ['defBreak', 'Def Break']] as const
+type Element = (typeof elements)[number]
+type SkillSlot = (typeof skillSlots)[number][0]
+type SkillEffect = (typeof skillEffects)[number][0]
 const combatColumns = [
   ['STRONG', 'strong', 'w-[66px]'],
   ['WEAK', 'weak', 'w-[60px]'],
@@ -54,7 +60,24 @@ const combatColumns = [
   ['SKILL 3', 'skill3', 'w-[88px]'],
 ] as const
 type CombatField = (typeof combatColumns)[number][1]
-type Entry = { name: string; image?: string; stage: Stage; attribute: Attribute; type: string; color: string; description: string; combat?: Partial<Record<CombatField, string | number>> }
+type CombatData = Partial<
+  Record<'strong' | 'weak' | SkillSlot, readonly Element[]> &
+  Record<SkillEffect, boolean> &
+  Record<Exclude<CombatField, 'strong' | 'weak' | SkillSlot | SkillEffect>, string | number>
+>
+type Entry = { name: string; image?: string; stage: Stage; attribute: Attribute; type: string; color: string; description: string; combat?: CombatData }
+type CombatFilters = { weak: Element | ''; strong: Element | ''; skillSlot: SkillSlot | ''; skillElement: Element | ''; effect: SkillEffect | '' }
+const emptyCombatFilters: CombatFilters = { weak: '', strong: '', skillSlot: '', skillElement: '', effect: '' }
+const elementOptions = elements.map(element => [element, element] as const)
+
+function matchesCombat(combat: CombatData | undefined, { weak, strong, skillSlot, skillElement, effect }: CombatFilters) {
+  return (!weak || combat?.weak?.includes(weak)) &&
+    (!strong || combat?.strong?.includes(strong)) &&
+    (!effect || combat?.[effect] === true) &&
+    (!skillElement || (skillSlot
+      ? combat?.[skillSlot]?.includes(skillElement)
+      : skillSlots.some(([slot]) => combat?.[slot]?.includes(skillElement))))
+}
 const digimon: Entry[] = [
   { name: 'Agumon', stage: 'Novato', attribute: 'Vacina', type: 'Réptil', color: '#fff2d9', description: 'Um Digimon parecido com um pequeno dinossauro. É destemido e usa garras afiadas e rajadas de fogo para enfrentar seus adversários.' },
   { name: 'Gabumon', stage: 'Novato', attribute: 'Dados', type: 'Réptil', color: '#e9efff', description: 'Um Digimon tímido que veste uma pele de Garurumon. Por baixo dela, tem a aparência de um pequeno réptil com um chifre na testa.' },
@@ -86,6 +109,26 @@ const normalize = (word: string) => word.normalize('NFD').replace(/[\u0300-\u036
 const number = (entry: Entry) => `#${String(digimon.indexOf(entry) + 1).padStart(3, '0')}`
 const control = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#2a527c] bg-[#0a192f] px-3 text-sm font-bold text-[#c6dbf4] hover:border-[#56cbf4] hover:bg-[#102b49]'
 const activeControl = 'border-[#4acdfb] bg-[#103556] text-[#f0fbff] shadow-[inset_0_0_12px_#19b9ff35,0_0_8px_#19b9ff20]'
+
+function FilterSelect<Value extends string>({ label, all, options, value, onChange }: { label: string; all: string; options: readonly (readonly [Value, string])[]; value: Value | ''; onChange: (value: Value | '') => void }) {
+  return <label className="block min-w-0">
+    <span className="mb-1 block font-display text-sm font-bold tracking-wide text-[#a7c8e8] uppercase">{label}</span>
+    <span className="relative block">
+      <select value={value} onChange={event => onChange(event.target.value as Value | '')} className={`${control} w-full appearance-none pr-8 ${value ? activeControl : ''}`}>
+        <option value="">{all}</option>
+        {options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
+      </select>
+      <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[#75cfef]"><Icon name="down" size={15} /></span>
+    </span>
+  </label>
+}
+
+function CombatValue({ value }: { value: CombatData[CombatField] }) {
+  if (value == null) return <span className="text-[#8caac8]">—</span>
+  if (typeof value === 'boolean') return value ? 'Sim' : 'Não'
+  if (typeof value === 'object') return value.length ? value.join(', ') : 'Nenhum'
+  return value
+}
 
 function Brand() {
   return <span className="flex items-center gap-2.5 text-left">
@@ -164,7 +207,7 @@ function DigimonTable({ entries, favorites, onFavorite, onOpen }: { entries: Ent
               </div>
             </th>
             <td className="text-center"><span className="inline-flex" title={entry.attribute}><AttributeSigil value={entry.attribute} /><span className="sr-only">{entry.attribute}</span></span></td>
-            {combatColumns.map(([, key]) => <td key={key} className="px-1 text-center tabular-nums [overflow-wrap:anywhere]">{entry.combat?.[key] ?? <span className="text-[#8caac8]">—</span>}</td>)}
+            {combatColumns.map(([, key]) => <td key={key} className="px-1 text-center tabular-nums [overflow-wrap:anywhere]"><CombatValue value={entry.combat?.[key]} /></td>)}
           </tr>)}
         </tbody>
       </table>
@@ -176,6 +219,7 @@ export default function App() {
   const [nav, setNav] = useState<'catalog' | 'favorites'>('catalog')
   const [stage, setStage] = useState<Stage | 'Todos'>('Todos')
   const [attribute, setAttribute] = useState<Attribute | 'Todos'>('Todos')
+  const [combatFilters, setCombatFilters] = useState<CombatFilters>(emptyCombatFilters)
   const [sort, setSort] = useState('name')
   const [layout, setLayout] = useState<'table' | 'cards'>('table')
   const [query, setQuery] = useState('')
@@ -201,8 +245,18 @@ export default function App() {
   }, [panel])
 
   const entries = nav === 'favorites' ? digimon.filter(item => favorites.includes(item.name)) : digimon
+  const combatFilterActive = Boolean(combatFilters.weak || combatFilters.strong || combatFilters.skillElement || combatFilters.effect)
+  const combatFieldMissing = (
+    (combatFilters.weak && !entries.some(item => item.combat?.weak !== undefined)) ||
+    (combatFilters.strong && !entries.some(item => item.combat?.strong !== undefined)) ||
+    (combatFilters.effect && !entries.some(item => item.combat?.[combatFilters.effect as SkillEffect] !== undefined)) ||
+    (combatFilters.skillElement && !entries.some(item => skillSlots.some(([slot]) =>
+      (!combatFilters.skillSlot || combatFilters.skillSlot === slot) && item.combat?.[slot] !== undefined,
+    )))
+  )
   const matching = entries.filter(item =>
     (attribute === 'Todos' || item.attribute === attribute) &&
+    matchesCombat(item.combat, combatFilters) &&
     normalize(`${item.name} ${item.image || ''} ${item.type}`).includes(normalize(query.trim())),
   )
   const filtered = matching.filter(item => stage === 'Todos' || item.stage === stage)
@@ -215,7 +269,8 @@ export default function App() {
     window.scrollTo({ top: 0 })
   }
   const toggleFavorite = (name: string) => setFavorites(current => current.includes(name) ? current.filter(item => item !== name) : [...current, name])
-  const reset = () => { setStage('Todos'); setAttribute('Todos'); setQuery(''); setSort('name') }
+  const updateCombat = <Key extends keyof CombatFilters>(key: Key, value: CombatFilters[Key]) => setCombatFilters(previous => ({ ...previous, [key]: value }))
+  const reset = () => { setStage('Todos'); setAttribute('Todos'); setCombatFilters(emptyCombatFilters); setQuery(''); setSort('name') }
   const navItems = [
     { key: 'catalog', label: 'Digidex', icon: 'book', action: () => changeView('catalog') },
     { key: 'search', label: 'Buscar', icon: 'search', action: () => searchRef.current?.focus() },
@@ -256,8 +311,8 @@ export default function App() {
         </div>
 
         <div className="mb-2 flex flex-wrap items-start gap-2" aria-label="Filtros do catálogo">
-          <div role="group" aria-label="Atributo" className="flex flex-wrap items-center gap-1 rounded-lg border border-[#275880] bg-[#061327] p-1">
-            <span className="px-2 font-display text-sm font-bold uppercase tracking-wider text-[#a7c8e8]">Atributo</span>
+          <div role="group" aria-label="Type (atributo)" className="flex flex-wrap items-center gap-1 rounded-lg border border-[#275880] bg-[#061327] p-1">
+            <span className="px-2 font-display text-sm font-bold uppercase tracking-wider text-[#a7c8e8]">Type</span>
             <button type="button" aria-pressed={attribute === 'Todos'} onClick={() => setAttribute('Todos')} className={`min-h-11 rounded-md border px-2 font-display text-sm font-bold uppercase ${attribute === 'Todos' ? activeControl : 'border-transparent text-[#b9d1ee] hover:bg-[#122a47]'}`}>Todos</button>
             {attributes.map(item => <button title={item.name} key={item.name} aria-label={item.name} aria-pressed={attribute === item.name} onClick={() => setAttribute(item.name)} className={`grid h-11 w-11 place-items-center rounded-md border ${attribute === item.name ? activeControl : 'border-transparent hover:bg-[#122a47]'}`}><AttributeSigil value={item.name} /></button>)}
           </div>
@@ -265,6 +320,15 @@ export default function App() {
             <span className="px-2 font-display text-sm font-bold uppercase tracking-wider text-[#a7c8e8]">Estágio</span>
             {(['Todos', ...stages.map(item => item.name)] as const).map(item => <button key={item} aria-pressed={stage === item} onClick={() => setStage(item)} className={`flex min-h-11 items-center gap-1.5 rounded-md border px-1.5 font-display text-sm font-bold uppercase sm:px-2.5 ${stage === item ? activeControl : 'border-transparent text-[#bfd6f1] hover:bg-[#122a47]'}`}>{item}<span className="rounded-full border border-[#2e6589] bg-[#0b2741] px-1.5 font-mono text-xs leading-4 text-[#a5e3fb]">{item === 'Todos' ? matching.length : matching.filter(entry => entry.stage === item).length}</span></button>)}
           </div>
+        </div>
+
+        <div role="group" aria-label="Filtros de combate" className="mb-2 grid grid-cols-2 gap-x-2 gap-y-2.5 rounded-lg border border-[#275880] bg-[#07172c] p-2.5 md:grid-cols-5">
+          <FilterSelect label="Fraco contra" all="Todos" options={elementOptions} value={combatFilters.weak} onChange={value => updateCombat('weak', value)} />
+          <FilterSelect label="Forte contra" all="Todos" options={elementOptions} value={combatFilters.strong} onChange={value => updateCombat('strong', value)} />
+          <FilterSelect label="Skill" all="Todas" options={skillSlots} value={combatFilters.skillSlot} onChange={value => updateCombat('skillSlot', value)} />
+          <FilterSelect label="Skill elemento" all="Todos" options={elementOptions} value={combatFilters.skillElement} onChange={value => updateCombat('skillElement', value)} />
+          <FilterSelect label="Skill effect" all="Todos" options={skillEffects} value={combatFilters.effect} onChange={value => updateCombat('effect', value)} />
+          {combatFilters.skillSlot && !combatFilters.skillElement && <p className="col-span-full text-sm text-[#aec8e5]">Selecione um elemento para buscá-lo na habilidade escolhida.</p>}
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -284,7 +348,7 @@ export default function App() {
         {filtered.length === 0 ? <div className="grid justify-items-center gap-3 rounded-lg border border-[#275880] bg-[#071426] px-4 py-12 text-center">
           <span className="grid h-12 w-12 place-items-center rounded-md border border-[#275880] bg-[#102d4b] text-[#8ae5ff]"><Icon name={nav === 'favorites' && !favorites.length ? 'heart' : 'search'} /></span>
           <h2 className="font-display text-2xl font-bold">{nav === 'favorites' && !favorites.length ? 'Nenhum favorito salvo' : 'Nenhum Digimon encontrado'}</h2>
-          <p className="text-sm text-[#aec8e5]">{nav === 'favorites' && !favorites.length ? 'Toque no coração ao lado de um Digimon para salvá-lo.' : 'Tente outro nome ou remova os filtros.'}</p>
+          <p className="max-w-xl text-sm text-[#aec8e5]">{nav === 'favorites' && !favorites.length ? 'Toque no coração ao lado de um Digimon para salvá-lo.' : combatFilterActive && combatFieldMissing ? 'Ainda não há dados confirmados para um ou mais dos filtros de combate selecionados. Limpe os filtros para voltar a ver as fichas.' : 'Tente outro nome ou remova os filtros.'}</p>
           <button className={control} onClick={nav === 'favorites' && !favorites.length ? () => changeView('catalog') : reset}>{nav === 'favorites' && !favorites.length ? 'Ver catálogo' : 'Limpar filtros'}</button>
         </div> : layout === 'cards' ? <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {filtered.map(entry => <Card key={entry.name} entry={entry} favorite={favorites.includes(entry.name)} onFavorite={() => toggleFavorite(entry.name)} onOpen={() => setPanel(entry)} />)}
