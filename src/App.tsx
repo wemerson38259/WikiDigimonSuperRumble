@@ -19,6 +19,8 @@ const paths = {
   menu: 'M4 6h16 M4 12h16 M4 18h16',
   picture: 'M3 4h18v16H3z M5 17l5-5 4 4 2-2 3 3 M15 9h.01',
   external: 'M13 5h6v6 M19 5l-9 9 M10 5H5v14h14v-5',
+  table: 'M3 4h18v16H3z M3 9h18 M3 14h18 M9 9v11',
+  tune: 'M3 6h18 M3 12h18 M3 18h18 M8 3v6 M16 9v6 M10 15v6',
 }
 
 function Icon({ name, size = 20, filled = false }: { name: keyof typeof paths; size?: number; filled?: boolean }) {
@@ -26,10 +28,10 @@ function Icon({ name, size = 20, filled = false }: { name: keyof typeof paths; s
 }
 
 const stages = [
-  { name: 'Novato', dot: 'bg-[#16895e]', badge: 'bg-[#e5f7ed] text-[#146343]' },
-  { name: 'Campeão', dot: 'bg-[#3170ef]', badge: 'bg-[#e8f0ff] text-[#2355b6]' },
-  { name: 'Perfeito', dot: 'bg-[#8249db]', badge: 'bg-[#f1e9ff] text-[#6637a7]' },
-  { name: 'Mega', dot: 'bg-[#d77818]', badge: 'bg-[#fff0dd] text-[#90500f]' },
+  { name: 'Novato', dot: 'bg-[#59c5ff]', badge: 'border-[#25527b] bg-[#102943] text-[#9edaff]' },
+  { name: 'Campeão', dot: 'bg-[#5de7c0]', badge: 'border-[#215957] bg-[#102f35] text-[#9aecd8]' },
+  { name: 'Perfeito', dot: 'bg-[#b488ff]', badge: 'border-[#513e7b] bg-[#251d40] text-[#dfcaff]' },
+  { name: 'Mega', dot: 'bg-[#ffc277]', badge: 'border-[#634c39] bg-[#332821] text-[#ffd5a6]' },
 ] as const
 type Stage = typeof stages[number]['name']
 type Attribute = 'Vacina' | 'Dados' | 'Vírus'
@@ -56,67 +58,120 @@ const digimon: Entry[] = [
   { name: 'Devimon', stage: 'Campeão', attribute: 'Vírus', type: 'Anjo Caído', color: '#ebeaff', description: 'Um Digimon de asas negras e braços longos que usa suas garras para atingir adversários à distância.' },
 ]
 const lines = [['Agumon', 'Greymon', 'MetalGreymon', 'WarGreymon'], ['Gabumon', 'Garurumon', 'WereGarurumon', 'MetalGarurumon'], ['Patamon', 'Angemon'], ['Gatomon', 'Angewomon']]
-const attributeStyles: Record<Attribute, string> = { Vacina: 'bg-[#e8f0ff] text-[#2756b0]', Dados: 'bg-[#e5f6f3] text-[#126658]', Vírus: 'bg-[#fcebf1] text-[#943851]' }
+const attributes = [
+  { name: 'Dados', code: 'Da', style: 'text-[#7bbeff] bg-[#112c51]' },
+  { name: 'Vacina', code: 'Va', style: 'text-[#85ee86] bg-[#163521]' },
+  { name: 'Vírus', code: 'Vi', style: 'text-[#ff9c83] bg-[#46221d]' },
+] as const
 const normalize = (word: string) => word.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const number = (entry: Entry) => `#${String(digimon.indexOf(entry) + 1).padStart(3, '0')}`
-const primary = 'inline-flex min-h-11 items-center justify-center gap-2.5 rounded-lg bg-[#2159ea] px-4.5 text-sm font-bold text-white shadow-[0_3px_5px_#164eb52b] transition-colors hover:bg-[#1746c7]'
+const control = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#2a527c] bg-[#0a192f] px-3 text-sm font-bold text-[#c6dbf4] hover:border-[#56cbf4] hover:bg-[#102b49]'
+const activeControl = 'border-[#4acdfb] bg-[#103556] text-[#f0fbff] shadow-[inset_0_0_12px_#19b9ff35,0_0_8px_#19b9ff20]'
 
 function Brand() {
-  return <span className="flex items-center gap-3 text-left">
-    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#2159ea] text-white shadow-[0_3px_7px_#2159ea3b]">
+  return <span className="flex items-center gap-2.5 text-left">
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-[#28679b] bg-[#102e53] text-[#85e8ff] shadow-[inset_0_0_12px_#249cf755]">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M10 2h4v4h4v4h4v4h-4v4h-4v4h-4v-4H6v-4H2v-4h4V6h4V2Zm0 8v4h4v-4h-4Z" fillRule="evenodd" /></svg>
     </span>
-    <span><span className="block font-display text-[17px] leading-5 font-extrabold tracking-[-.035em]">Super Rumble</span><span className="block pt-0.5 text-xs leading-4 font-extrabold tracking-[.18em] text-[#275bdc]">DIGIMON WIKI</span></span>
+    <span><span className="block font-display text-[20px] leading-5 font-bold tracking-[.02em] text-[#eef7ff]">Super Rumble</span><span className="hidden pt-0.5 font-mono text-xs leading-4 font-bold tracking-[.12em] text-[#78cbe9] sm:block">DIGIMON WIKI</span></span>
   </span>
 }
 
 function Art({ entry, className }: { entry: Entry; className: string }) {
   const [error, setError] = useState(false)
-  return error ? <span role="img" aria-label={`Imagem de ${entry.name} indisponível`} className="text-[#526282]"><Icon name="picture" size={48} /></span> 
+  return error ? <span role="img" aria-label={`Imagem de ${entry.name} indisponível`} className="text-[#8dc6ed]"><Icon name="picture" size={20} /></span>
     : <img className={className} src={`/digimon/${entry.image || entry.name}.webp`} alt={entry.name} onError={() => setError(true)} />
 }
 
 function Badge({ value, kind }: { value: Stage | Attribute; kind: 'stage' | 'attribute' }) {
   const stage = stages.find(item => item.name === value)
-  return <span className={`inline-flex w-fit items-center gap-1 rounded-md px-2 py-1 text-xs leading-4 font-bold ${kind === 'stage' ? stage?.badge : attributeStyles[value as Attribute]}`}>{kind === 'attribute' && <Icon name="shield" size={12} />}{value}</span>
+  return <span className={`inline-flex w-fit items-center gap-1.5 rounded border px-2 py-1 text-xs leading-4 font-bold ${kind === 'stage' ? stage?.badge : `border-current ${attributes.find(item => item.name === value)?.style}`}`}>{kind === 'attribute' && <Icon name="shield" size={12} />}{value}</span>
+}
+
+function AttributeSigil({ value }: { value: Attribute }) {
+  const item = attributes.find(item => item.name === value)!
+  return <span aria-hidden="true" className={`relative isolate grid h-[29px] w-[30px] shrink-0 place-items-center font-display text-base leading-none font-bold ${item.style.split(' ')[0]}`}>
+    <svg viewBox="0 0 30 30" width="29" height="29" className="absolute inset-0 -z-10"><path d="m15 2 11 6v14l-11 6-11-6V8Z" fill="currentColor" fillOpacity=".13" stroke="currentColor" strokeWidth="1.25" /></svg>{item.code}
+  </span>
+}
+
+function FavoriteButton({ entry, favorite, onFavorite, className = '' }: { entry: Entry; favorite: boolean; onFavorite: () => void; className?: string }) {
+  return <button type="button" aria-label={`${favorite ? 'Remover' : 'Salvar'} ${entry.name} ${favorite ? 'dos' : 'nos'} favoritos`} aria-pressed={favorite} className={`grid h-11 w-11 place-items-center rounded-md hover:bg-[#153454] ${favorite ? 'text-[#ff91c5]' : 'text-[#8aafcf]'} ${className}`} onClick={onFavorite}><Icon name="heart" size={17} filled={favorite} /></button>
 }
 
 function Card({ entry, favorite, onFavorite, onOpen }: { entry: Entry; favorite: boolean; onFavorite: () => void; onOpen: () => void }) {
-  return <article className="relative rounded-2xl border border-[#e0e7f2] bg-white shadow-[0_2px_5px_#213a6607] transition-shadow hover:shadow-md">
-    <button className="group block w-full rounded-2xl text-left" onClick={onOpen} aria-label={`Ver ficha de ${entry.name}`}>
-      <div className="relative flex h-[155px] items-center justify-center overflow-hidden rounded-t-[15px] sm:h-[164px]" style={{ backgroundColor: entry.color }}>
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_58%,#fff8_0%,transparent_67%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(#495c8c29_0.75px,transparent_0.75px)] bg-[size:12px_12px] opacity-50" />
-        <span className="absolute top-3 left-3 z-10 rounded-md border border-white/80 bg-white/75 px-2 py-0.5 font-mono text-xs font-bold text-[#4c5b77]">{number(entry)}</span>
+  return <article className="relative rounded-lg border border-[#244a72] bg-[#071426] transition-colors hover:border-[#4bc9f5]">
+    <button className="group block w-full rounded-lg text-left" onClick={onOpen} aria-label={`Ver ficha de ${entry.name}`}>
+      <div className="relative flex h-[155px] items-center justify-center overflow-hidden rounded-t-lg bg-[#0b1b33] sm:h-[164px]">
+        <div className="absolute inset-0 opacity-25" style={{ backgroundImage: `radial-gradient(circle at 50% 57%, ${entry.color}, transparent 70%)` }} />
+        <div className="absolute inset-0 bg-[radial-gradient(#78dfff35_0.75px,transparent_0.75px)] bg-[size:12px_12px]" />
+        <span className="absolute top-3 left-3 z-10 rounded border border-[#376089] bg-[#091931] px-2 py-0.5 font-mono text-xs font-bold text-[#b4d9f7]">{number(entry)}</span>
         <Art entry={entry} className="relative mt-2 h-[82%] w-[81%] object-contain drop-shadow-[0_7px_5px_#2c36552b] transition-transform group-hover:scale-105" />
       </div>
       <div className="p-3.5 sm:p-4">
         <div className="mb-2.5 flex items-center justify-between gap-1">
           <h3 className="min-w-0 break-words font-display text-[17px] leading-5 font-extrabold tracking-[-.025em] sm:text-[19px]">{entry.name}</h3>
-          <span className="text-[#335fc2]"><Icon name="chevron" size={16} /></span>
+          <span className="text-[#77d9ff]"><Icon name="chevron" size={16} /></span>
         </div>
         <div className="flex flex-wrap gap-1.5"><Badge value={entry.stage} kind="stage" /><Badge value={entry.attribute} kind="attribute" /></div>
       </div>
     </button>
-    <button type="button" aria-label={`${favorite ? 'Remover' : 'Salvar'} ${entry.name} ${favorite ? 'dos' : 'nos'} favoritos`} aria-pressed={favorite} className={`absolute top-2 right-2 grid h-11 w-11 place-items-center rounded-lg border border-white/90 bg-white/85 shadow-sm hover:bg-white ${favorite ? 'text-[#bc295b]' : 'text-[#465677]'}`} onClick={onFavorite}><Icon name="heart" size={17} filled={favorite} /></button>
+    <FavoriteButton entry={entry} favorite={favorite} onFavorite={onFavorite} className="absolute top-2 right-2 border border-[#376089] bg-[#091931]" />
   </article>
 }
 
+function DigimonTable({ entries, favorites, onFavorite, onOpen }: { entries: Entry[]; favorites: string[]; onFavorite: (name: string) => void; onOpen: (entry: Entry) => void }) {
+  const columns = [
+    ['Digimon', 'pl-2.5 md:w-[23%] md:pl-3'],
+    ['Atributo', 'w-[72px] sm:w-32 md:w-[15%]'],
+    ['Estágio', 'hidden w-[15%] sm:table-cell'],
+    ['Tipo', 'hidden w-[18%] md:table-cell'],
+    ['Evolução de referência', 'hidden lg:table-cell'],
+    ['Nº', 'hidden w-18 text-right xl:table-cell'],
+    ['Favoritos', 'w-[46px] sm:w-[54px]'],
+  ]
+  return <div className="rounded-lg border border-[#275580] bg-[#061122]">
+    <table className="w-full table-fixed border-separate border-spacing-0 text-left text-sm">
+      <caption className="sr-only">Fichas do catálogo de Digimon</caption>
+      <thead className="bg-[#0e2440] font-display text-sm leading-tight font-bold tracking-[.07em] text-[#9bc9ee] uppercase">
+        <tr>{columns.map(([title, width], index) => <th key={title} scope="col" className={`border-b border-[#2a5480] py-2.5 ${width} ${index === 0 ? 'rounded-tl-lg' : ''} ${index === columns.length - 1 ? 'rounded-tr-lg' : ''}`}>{index === columns.length - 1 ? <span className="sr-only">{title}</span> : title}</th>)}</tr>
+      </thead>
+      <tbody className="text-[#c6dcf1]">
+        {entries.map(entry => {
+          const line = lines.find(items => items.includes(entry.name))
+          const next = line?.[line.indexOf(entry.name) + 1]
+          const level = stages.find(item => item.name === entry.stage)!
+          return <tr key={entry.name} className="group even:bg-[#081629] hover:bg-[#102641] [&:not(:last-child)>*]:border-b [&>*]:border-[#1b3555]">
+            <th scope="row" className="py-1 pl-2 pr-1 text-left sm:pl-3">
+              <button onClick={() => onOpen(entry)} className="flex min-h-11 w-full items-center gap-2 rounded text-left font-semibold leading-tight text-[#eaf5ff] hover:text-[#8de6ff] sm:gap-3" aria-label={`Ver ficha de ${entry.name}`}>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded border border-[#2b6191] bg-[radial-gradient(circle,#284b6c,#0b1b31)] sm:h-9 sm:w-9"><Art entry={entry} className="h-7 w-7 object-contain sm:h-8 sm:w-8" /></span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">{entry.name}<span className="mt-0.5 block font-display text-sm leading-tight font-semibold text-[#a1c0df] sm:hidden">{entry.stage}</span></span>
+              </button>
+            </th>
+            <td><span className="inline-flex items-center gap-1.5" aria-label={entry.attribute}><AttributeSigil value={entry.attribute} /><span className="sr-only sm:not-sr-only">{entry.attribute}</span></span></td>
+            <td className="hidden sm:table-cell"><span className="inline-flex items-center gap-2"><span className={`h-1.5 w-1.5 rounded-full ${level.dot}`} />{entry.stage}</span></td>
+            <td className="hidden pr-2 md:table-cell">{entry.type}</td>
+            <td className="hidden pr-2 lg:table-cell">{next ? <span className="inline-flex items-center gap-2"><span className="text-[#64c9f7]"><Icon name="arrow" size={15} /></span>{next}</span> : <span aria-label="Sem evolução seguinte cadastrada" className="text-[#8caac8]">—</span>}</td>
+            <td className="hidden text-right font-mono text-[#9ebbd9] xl:table-cell">{number(entry)}</td>
+            <td className="text-right"><FavoriteButton entry={entry} favorite={favorites.includes(entry.name)} onFavorite={() => onFavorite(entry.name)} className="ml-auto sm:mr-1" /></td>
+          </tr>
+        })}
+      </tbody>
+    </table>
+  </div>
+}
+
 export default function App() {
-  const [nav, setNav] = useState<'home' | 'catalog' | 'favorites'>('home')
+  const [nav, setNav] = useState<'catalog' | 'favorites'>('catalog')
   const [stage, setStage] = useState<Stage | 'Todos'>('Todos')
   const [attribute, setAttribute] = useState<Attribute | 'Todos'>('Todos')
-  const [sort, setSort] = useState('index')
+  const [sort, setSort] = useState('name')
+  const [layout, setLayout] = useState<'table' | 'cards'>('table')
   const [query, setQuery] = useState('')
   const [favorites, setFavorites] = useState<string[]>([])
   const [panel, setPanel] = useState<Entry | 'about' | null>(null)
-  const [menu, setMenu] = useState(false)
   const searchRef = useRef<HTMLInputElement>(null)
-  const catalogRef = useRef<HTMLElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
-  const menuTrigger = useRef<HTMLButtonElement>(null)
-  const menuStart = useRef<HTMLButtonElement>(null)
-  const showHero = nav === 'home' && !query
 
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
@@ -134,160 +189,119 @@ export default function App() {
     if (!panel && dialog.current?.open) dialog.current.close()
   }, [panel])
 
-  useEffect(() => {
-    if (!menu) return
-    menuStart.current?.focus()
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { setMenu(false); menuTrigger.current?.focus() }
-    }
-    window.addEventListener('keydown', escape)
-    return () => window.removeEventListener('keydown', escape)
-  }, [menu])
-
-  const filtered = digimon.filter(item =>
-    (nav !== 'favorites' || favorites.includes(item.name)) &&
-    (stage === 'Todos' || item.stage === stage) &&
+  const entries = nav === 'favorites' ? digimon.filter(item => favorites.includes(item.name)) : digimon
+  const matching = entries.filter(item =>
     (attribute === 'Todos' || item.attribute === attribute) &&
     normalize(`${item.name} ${item.image || ''} ${item.type}`).includes(normalize(query.trim())),
-  ).sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name, 'pt-BR') : sort === 'reverse' ? b.name.localeCompare(a.name, 'pt-BR') : digimon.indexOf(a) - digimon.indexOf(b))
+  )
+  const filtered = matching.filter(item => stage === 'Todos' || item.stage === stage)
+    .sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name, 'pt-BR') : sort === 'reverse' ? b.name.localeCompare(a.name, 'pt-BR') : digimon.indexOf(a) - digimon.indexOf(b))
 
-  const changeView = (view: typeof nav, level: Stage | 'Todos' = 'Todos') => {
+  const changeView = (view: typeof nav) => {
+    if (view === nav) return
     setNav(view)
-    setStage(level)
-    setAttribute('Todos')
-    setQuery('')
-    setMenu(false)
+    reset()
     window.scrollTo({ top: 0 })
   }
   const toggleFavorite = (name: string) => setFavorites(current => current.includes(name) ? current.filter(item => item !== name) : [...current, name])
-  const reset = () => { setStage('Todos'); setAttribute('Todos'); setQuery(''); setSort('index') }
-  const navStyle = (active: boolean) => `flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-semibold ${active ? 'bg-[#eaf0ff] text-[#1e52d2]' : 'text-[#465776] hover:bg-[#f1f5ff] hover:text-[#1e52d2]'}`
+  const reset = () => { setStage('Todos'); setAttribute('Todos'); setQuery(''); setSort('name') }
+  const navItems = [
+    { key: 'catalog', label: 'Digidex', icon: 'book', action: () => changeView('catalog') },
+    { key: 'search', label: 'Buscar', icon: 'search', action: () => searchRef.current?.focus() },
+    { key: 'favorites', label: 'Favoritos', icon: 'heart', action: () => changeView('favorites') },
+    { key: 'about', label: 'Sobre a Wiki', icon: 'info', action: () => setPanel('about') },
+  ] as const
 
-  return <div className="min-h-screen bg-[#f6f8fc] text-[#14213e]">
-    {menu && <button tabIndex={-1} aria-label="Fechar menu" onClick={() => { setMenu(false); menuTrigger.current?.focus() }} className="fixed inset-0 z-30 bg-[#12213e66] lg:hidden" />}
-    <aside id="sidebar" aria-label="Menu principal" className={`${menu ? 'flex' : 'hidden'} fixed inset-y-0 left-0 z-40 w-[232px] flex-col overflow-y-auto border-r border-[#e3e9f2] bg-white lg:flex`}>
-      <button ref={menuStart} className="mx-4 my-3 rounded-xl px-2 py-2.5" onClick={() => changeView('home')} aria-label="Super Rumble Wiki — início"><Brand /></button>
-      <nav className="space-y-7 px-4 pt-5">
-        <div>
-          <p className="mb-2 px-3 text-xs font-extrabold tracking-[.13em] text-[#5a6b87]">NAVEGAÇÃO</p>
-          <div className="space-y-1">
-            <button aria-current={nav === 'home' ? 'page' : undefined} className={navStyle(nav === 'home')} onClick={() => changeView('home')}><Icon name="home" size={18} /> Início</button>
-            <button aria-current={nav === 'catalog' && stage === 'Todos' ? 'page' : undefined} className={navStyle(nav === 'catalog' && stage === 'Todos')} onClick={() => changeView('catalog')}><Icon name="book" size={18} /> Catálogo Digimon</button>
-            <button aria-current={nav === 'favorites' ? 'page' : undefined} className={navStyle(nav === 'favorites')} onClick={() => changeView('favorites')}><Icon name="heart" size={18} /> Favoritos {favorites.length > 0 && <span className="ml-auto text-xs">{favorites.length}</span>}</button>
-          </div>
+  return <div className="min-h-screen bg-[#0b1d3a] bg-[radial-gradient(ellipse_at_50%_0%,#132d54_0%,#0b1d3a_68%)] text-[#e5f2ff]">
+    <header className="relative z-10 border-b border-[#26c5ed] bg-[linear-gradient(180deg,#0d2142,#050f21)] shadow-[0_2px_16px_#00c3ff19]">
+      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-4 px-3 py-2 sm:px-5 lg:flex-nowrap lg:justify-start">
+        <button onClick={() => changeView('catalog')} aria-label="Super Rumble Wiki — Digidex" className="rounded-md border border-[#245780] bg-[#0a1b34] px-2.5 py-1.5 shadow-[inset_3px_0_0_#35c7fa]"><Brand /></button>
+        <div className="hidden items-center gap-2 rounded-md border border-[#493977] bg-[#171938] px-2.5 py-1.5 lg:flex">
+          <span className="grid h-8 w-8 place-items-center rounded border border-[#4c4392] bg-[#282354] text-[#bba9ff]"><Icon name="layers" size={17} /></span>
+          <div className="font-display font-bold"><span className="block text-sm leading-4 text-[#dbceff]">CATÁLOGO</span><span className="block text-base leading-4 text-white">{digimon.length} Digimon</span></div>
         </div>
-        <div>
-          <p className="mb-2 px-3 text-xs font-extrabold tracking-[.13em] text-[#5a6b87]">POR ESTÁGIO</p>
-          {stages.map(item => <button key={item.name} aria-pressed={nav === 'catalog' && stage === item.name} className={navStyle(nav === 'catalog' && stage === item.name)} onClick={() => changeView('catalog', item.name)}><span className={`mx-1.5 h-2 w-2 rounded-full ${item.dot}`} />{item.name}</button>)}
-        </div>
-      </nav>
-      <div className="mt-auto p-4">
-        <button className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-semibold text-[#465776] hover:bg-[#f1f5ff]" onClick={() => { setMenu(false); setPanel('about') }}><Icon name="info" size={18} /> Sobre a Wiki</button>
-        <div className="mt-3 flex items-center gap-2.5 rounded-xl border border-[#e2eaff] bg-[#f3f6ff] px-3 py-3 text-sm font-bold text-[#354f82]"><span className="h-2 w-2 rounded-full bg-[#2159ea] ring-4 ring-[#dce7ff]" /> Projeto de fãs</div>
-      </div>
-    </aside>
-
-    <div className="lg:pl-[232px]">
-      <header className="sticky top-0 z-20 border-b border-[#e3e9f2] bg-white">
-        <div className="mx-auto flex h-[69px] max-w-[1536px] items-center gap-3 px-4 sm:px-7 xl:px-9">
-          <button ref={menuTrigger} aria-label="Abrir menu" aria-expanded={menu} aria-controls="sidebar" onClick={() => setMenu(true)} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-[#e3e9f2] text-[#33507e] lg:hidden"><Icon name="menu" /></button>
-          <div className="relative flex w-full max-w-[405px] items-center">
-            <span className="pointer-events-none absolute left-3.5 text-[#526583]"><Icon name="search" size={18} /></span>
-            <input ref={searchRef} aria-label="Buscar Digimon" placeholder="Buscar um Digimon..." value={query} onChange={event => setQuery(event.target.value)} className="h-11 w-full min-w-0 rounded-lg border border-[#e2e9f4] bg-[#f6f8fc] pr-11 pl-10 text-sm placeholder:text-[#526583]" />
-            {query ? <button onClick={() => { setQuery(''); searchRef.current?.focus() }} aria-label="Limpar busca" className="absolute right-0 grid h-11 w-11 place-items-center rounded-lg text-[#526583]"><Icon name="close" size={16} /></button> : <kbd aria-hidden="true" className="pointer-events-none absolute right-3 hidden rounded border border-[#dce4f1] bg-white px-1.5 py-0.5 text-xs text-[#526583] sm:block">/</kbd>}
-          </div>
-          <button onClick={() => setPanel('about')} className="ml-auto flex h-11 shrink-0 items-center gap-2 rounded-lg border border-[#e2e9f4] px-3 text-sm font-bold text-[#365486] hover:bg-[#f2f6ff]" aria-label="Sobre a wiki"><Icon name="info" size={17} /><span className="hidden sm:inline">Sobre a Wiki</span></button>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-[1536px] px-4 pt-5 pb-9 sm:px-7 xl:px-9">
-        <nav aria-label="Localização" className="mb-3 flex items-center gap-2 text-sm text-[#526583]">
-          <button onClick={() => changeView('home')} className="flex min-h-11 items-center gap-2 rounded-md hover:text-[#2159ea]"><Icon name="home" size={16} /> Wiki</button>
-          <Icon name="chevron" size={13} /><span className="font-bold text-[#213658]">{nav === 'favorites' ? 'Favoritos' : nav === 'catalog' ? 'Catálogo Digimon' : 'Página inicial'}</span>
+        <nav aria-label="Menu principal" className="order-last mt-1.5 flex w-full justify-between gap-1 sm:order-none sm:mt-0 sm:w-auto sm:gap-2">
+          {navItems.map(item => <button key={item.key} aria-current={nav === item.key ? 'page' : undefined} onClick={item.action} className={`relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-md border px-1.5 py-1 font-display text-sm leading-tight font-bold uppercase sm:min-h-[54px] sm:min-w-[76px] sm:px-2.5 ${nav === item.key ? `${activeControl} after:absolute after:inset-x-3 after:bottom-0 after:h-px after:bg-[#73e8ff] after:shadow-[0_0_7px_#27cfff]` : 'border-transparent text-[#b9d1ee] hover:border-[#2a527c] hover:bg-[#113052]'}`}><span className="text-[#70c7ff] drop-shadow-[0_0_5px_#198bff]"><Icon name={item.icon} size={19} /></span><span>{item.label}</span></button>)}
         </nav>
+        <span aria-label="Idioma: português do Brasil" className="ml-auto rounded border border-[#29496b] bg-[#0b1a32] px-2 py-1 font-mono text-xs font-bold tracking-wider text-[#a8cdee]">PT-BR</span>
+      </div>
+    </header>
 
-        {showHero && <>
-          <section className="relative isolate overflow-hidden rounded-[20px] border border-[#d9e7fa] bg-[#eaf5fc]">
-            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(#4381d626_1px,transparent_1px)] bg-[size:18px_18px]" />
-            <img src="/digimon/hero.webp" alt="" className="absolute inset-y-0 right-0 -z-10 h-full w-full object-cover object-[66%_44%] sm:w-[80%] sm:object-right" onError={event => { event.currentTarget.hidden = true }} />
-            <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#edf6fd_5%,#edf6fdf2_35%,#edf6fd4d_100%)] sm:bg-[linear-gradient(90deg,#edf6fd_4%,#edf6fd_23%,#edf6fdd9_41%,#edf6fd00_68%)]" />
-            <div className="relative px-5 py-8 sm:px-9 sm:py-9 xl:px-11">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#cbdcff] bg-[#e7efff] px-3 py-1 text-xs font-extrabold tracking-[.1em] text-[#2253c8]"><Icon name="spark" size={13} /> WIKI DA COMUNIDADE</span>
-              <h1 className="mt-3.5 font-display text-[clamp(2.38rem,4.55vw,4.4rem)] leading-[.99] font-extrabold tracking-[-.065em]">Explore o <br /><span className="text-[#2159ea]">Mundo Digital.</span></h1>
-              <p className="mt-4 max-w-[380px] text-sm leading-[1.65] font-medium text-[#3d5172] sm:text-base">Seu guia para Digimon Super Rumble. Descubra Digimon, atributos e linhas de evolução em um só lugar.</p>
-              <button className={`${primary} mt-5`} onClick={() => catalogRef.current?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}>Explorar catálogo <Icon name="arrow" size={17} /></button>
+    <main className="mx-auto max-w-[1510px] px-3 pt-5 pb-7 sm:px-7 sm:pt-8 xl:px-16">
+      <section aria-labelledby="catalog-title">
+        <div className="relative mb-2.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-l border-[#22628b] bg-[linear-gradient(90deg,#102b4f,#0b203d60_70%,transparent)] px-3 py-3 sm:px-4">
+          <span aria-hidden="true" className="absolute top-0 right-3 h-px w-8 bg-[#35a5d1]" />
+          <div>
+            <p className="font-mono text-xs font-bold tracking-[.13em] text-[#7bcfee]">DIGIMON DATABASE <span className="text-[#74a2c9]">//</span> SUPER RUMBLE</p>
+            <h1 id="catalog-title" className="mt-0.5 font-display text-[34px] leading-none font-bold tracking-[.015em] text-[#86e4ff] italic">{nav === 'favorites' ? 'FAVORITOS' : 'DIGIDEX'}</h1>
+            <p className="mt-1 text-sm text-[#b5cce6]">{nav === 'favorites' ? 'Os Digimon que você salvou nesta sessão.' : 'Consulte as fichas de Digimon Super Rumble.'}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <div role="group" aria-label="Visualização do catálogo" className="flex gap-0.5 rounded-md border border-[#2a527c] bg-[#07172c] p-0.5">
+              {([['cards', 'Cards', 'grid'], ['table', 'Tabela', 'table']] as const).map(([value, label, icon]) => <button key={value} type="button" aria-pressed={layout === value} onClick={() => setLayout(value)} className={`inline-flex min-h-11 items-center gap-1.5 rounded border px-2.5 font-display text-sm font-bold uppercase ${layout === value ? activeControl : 'border-transparent text-[#b5cce6] hover:bg-[#122a47]'}`}><Icon name={icon} size={15} />{label}</button>)}
             </div>
-            <button onClick={() => setPanel(digimon[14])} className="absolute right-3 bottom-3 hidden min-h-11 items-center gap-2 rounded-full border border-white/90 bg-white/90 px-3.5 text-sm font-bold text-[#294269] hover:bg-white md:inline-flex"><Icon name="spark" size={15} /> WarGreymon</button>
-          </section>
-
-          <section aria-label="Resumo do catálogo" className="mt-4 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
-            {([
-              ['book', String(digimon.length), 'Digimon catalogados', 'bg-[#eaf0ff] text-[#2457d5]'],
-              ['layers', String(stages.length), 'Estágios no catálogo', 'bg-[#eee9ff] text-[#6840bb]'],
-              ['shield', String(new Set(digimon.map(entry => entry.attribute)).size), 'Atributos no catálogo', 'bg-[#e5f6ef] text-[#16715b]'],
-            ] as const).map(([icon, value, label, style]) => <div key={label} className="flex min-h-[72px] items-center gap-3.5 rounded-xl border border-[#e2e9f3] bg-white px-3.5 py-2.5 shadow-[0_2px_4px_#233b6510] sm:px-4"><span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${style}`}><Icon name={icon} size={20} /></span><div className="min-w-0"><span className="block font-display text-[23px] leading-6 font-extrabold">{value}</span><span className="block text-sm font-medium text-[#4d607e]">{label}</span></div></div>)}
-          </section>
-        </>}
-
-        <section ref={catalogRef} className={`scroll-mt-[88px] ${showHero ? 'mt-7' : 'mt-2'}`} aria-labelledby="catalog-title">
-          <div className="mb-4">
-            <div className="mb-1.5 flex items-center gap-1.5 text-xs font-extrabold tracking-[.14em] text-[#275bdc]"><Icon name={nav === 'favorites' ? 'heart' : 'grid'} size={13} /> {nav === 'favorites' ? 'SUA LISTA' : 'ENCICLOPÉDIA DIGITAL'}</div>
-            <h2 id="catalog-title" className="font-display text-[30px] leading-tight font-extrabold tracking-[-.045em] sm:text-[34px]">{nav === 'favorites' ? 'Seus favoritos' : 'Catálogo de Digimon'}</h2>
-            <p className="mt-1 text-sm font-medium text-[#4d607e]">{nav === 'favorites' ? 'Os Digimon que você salvou nesta sessão.' : 'Encontre seu Digimon por nome, estágio ou atributo.'}</p>
+            <span className="inline-flex items-center gap-1.5 rounded border border-[#236358] bg-[#0f3136] px-2.5 py-1.5 font-mono text-xs font-bold tracking-[.06em] text-[#8bf8cf]"><span className="h-1.5 w-1.5 rounded-full bg-[#69f4bd] shadow-[0_0_6px_#69f4bd]" /> CATÁLOGO INICIAL</span>
           </div>
+        </div>
 
-          <div aria-label="Filtros do catálogo" className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#e1e8f3] bg-white p-2">
-            <div className="flex flex-wrap items-center gap-1" aria-label="Estágio">
-              {(['Todos', ...stages.map(item => item.name)] as const).map(item => <button key={item} aria-pressed={stage === item} onClick={() => setStage(item)} className={`min-h-11 rounded-lg px-2.5 text-sm font-bold sm:px-3.5 ${stage === item ? 'bg-[#2159ea] text-white shadow-sm' : 'text-[#4b5d7a] hover:bg-[#eff4ff]'}`}>{item}</button>)}
-            </div>
-            <label className="relative flex items-center">
-              <span className="pointer-events-none absolute left-2.5 text-[#526583]"><Icon name="shield" size={16} /></span>
-              <select aria-label="Filtrar por atributo" className="h-11 w-[174px] appearance-none rounded-lg border border-[#e2e9f4] bg-[#f8faff] pr-7 pl-8 text-sm font-semibold text-[#415471]" value={attribute} onChange={event => setAttribute(event.target.value as Attribute | 'Todos')}><option value="Todos">Todos os atributos</option>{(['Vacina', 'Dados', 'Vírus'] as const).map(item => <option key={item}>{item}</option>)}</select>
-              <span className="pointer-events-none absolute right-2 text-[#526583]"><Icon name="down" size={15} /></span>
-            </label>
+        <div className="mb-2 flex flex-wrap items-start gap-2" aria-label="Filtros do catálogo">
+          <div role="group" aria-label="Atributo" className="flex flex-wrap items-center gap-1 rounded-lg border border-[#275880] bg-[#061327] p-1">
+            <span className="px-2 font-display text-sm font-bold uppercase tracking-wider text-[#a7c8e8]">Atributo</span>
+            <button type="button" aria-pressed={attribute === 'Todos'} onClick={() => setAttribute('Todos')} className={`min-h-11 rounded-md border px-2 font-display text-sm font-bold uppercase ${attribute === 'Todos' ? activeControl : 'border-transparent text-[#b9d1ee] hover:bg-[#122a47]'}`}>Todos</button>
+            {attributes.map(item => <button title={item.name} key={item.name} aria-label={item.name} aria-pressed={attribute === item.name} onClick={() => setAttribute(item.name)} className={`grid h-11 w-11 place-items-center rounded-md border ${attribute === item.name ? activeControl : 'border-transparent hover:bg-[#122a47]'}`}><AttributeSigil value={item.name} /></button>)}
           </div>
-          <div className="my-1 flex flex-wrap items-center justify-between gap-x-2">
-            <p aria-live="polite" className="text-sm font-semibold text-[#4c607f]">Exibindo <strong className="text-[#1b3257]">{filtered.length}</strong> Digimon{query.trim() && <> para “{query.trim()}”</>}</p>
-            <label className="relative flex items-center text-sm font-semibold text-[#4c607f]">
-              <span className="hidden sm:inline">Ordenar:</span>
-              <select aria-label="Ordenar catálogo" className="h-11 appearance-none rounded-md bg-transparent py-1 pr-6 pl-2 font-bold text-[#21385d]" value={sort} onChange={event => setSort(event.target.value)}><option value="index">Nº do catálogo</option><option value="name">Nome: A–Z</option><option value="reverse">Nome: Z–A</option></select>
-              <span className="pointer-events-none absolute right-1"><Icon name="down" size={14} /></span>
-            </label>
+          <div role="group" aria-label="Estágio" className="flex flex-wrap items-center gap-0.5 rounded-lg border border-[#275880] bg-[#061327] p-1">
+            <span className="px-2 font-display text-sm font-bold uppercase tracking-wider text-[#a7c8e8]">Estágio</span>
+            {(['Todos', ...stages.map(item => item.name)] as const).map(item => <button key={item} aria-pressed={stage === item} onClick={() => setStage(item)} className={`flex min-h-11 items-center gap-1.5 rounded-md border px-1.5 font-display text-sm font-bold uppercase sm:px-2.5 ${stage === item ? activeControl : 'border-transparent text-[#bfd6f1] hover:bg-[#122a47]'}`}>{item}<span className="rounded-full border border-[#2e6589] bg-[#0b2741] px-1.5 font-mono text-xs leading-4 text-[#a5e3fb]">{item === 'Todos' ? matching.length : matching.filter(entry => entry.stage === item).length}</span></button>)}
           </div>
+        </div>
 
-          {filtered.length ? <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-            {filtered.map(entry => <Card key={entry.name} entry={entry} favorite={favorites.includes(entry.name)} onFavorite={() => toggleFavorite(entry.name)} onOpen={() => setPanel(entry)} />)}
-          </div> : <div className="grid justify-items-center gap-3 rounded-2xl border border-[#e1e8f3] bg-white px-4 py-12 text-center">
-            <span className="grid h-12 w-12 place-items-center rounded-xl bg-[#eaf0ff] text-[#2159ea]"><Icon name={nav === 'favorites' && !favorites.length ? 'heart' : 'search'} /></span>
-            <h3 className="font-display text-xl font-extrabold">{nav === 'favorites' && !favorites.length ? 'Nenhum favorito salvo' : 'Nenhum Digimon encontrado'}</h3>
-            <p className="text-sm text-[#4c607f]">{nav === 'favorites' && !favorites.length ? 'Toque no coração de uma ficha para adicioná-la aqui.' : 'Tente outro nome ou remova os filtros.'}</p>
-            <button className={primary} onClick={nav === 'favorites' && !favorites.length ? () => changeView('catalog') : reset}>{nav === 'favorites' && !favorites.length ? 'Ver catálogo' : 'Limpar filtros'}</button>
-          </div>}
-        </section>
-        <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-[#dfe7f2] pt-3 text-sm text-[#50617d]"><span>Super Rumble Wiki · Projeto de fãs, não oficial.</span><button onClick={() => window.scrollTo({ top: 0 })} className="inline-flex min-h-11 items-center gap-2 rounded-md font-bold text-[#2656c6]"><Icon name="up" size={16} /> Voltar ao topo</button></footer>
-      </main>
-    </div>
+        <div className="flex flex-wrap gap-2">
+          <div className="relative flex min-w-0 flex-[1_1_260px] items-center">
+            <span className="pointer-events-none absolute left-3 text-[#79cbed]"><Icon name="search" size={17} /></span>
+            <input ref={searchRef} aria-label="Buscar Digimon" placeholder="Pesquisar Digimon..." value={query} onChange={event => setQuery(event.target.value)} className="h-11 w-full min-w-0 rounded-md border border-[#2a527c] bg-[#09172b] pr-12 pl-9 text-sm text-[#e5f2ff] placeholder:text-[#98b5d3]" />
+            {query ? <button onClick={() => { setQuery(''); searchRef.current?.focus() }} aria-label="Limpar busca" className="absolute right-0 grid h-11 w-11 place-items-center rounded-md text-[#a9cfea]"><Icon name="close" size={16} /></button> : <kbd aria-hidden="true" className="pointer-events-none absolute right-3 hidden rounded border border-[#345477] bg-[#112641] px-1.5 py-0.5 text-xs text-[#b0cde9] sm:block">/</kbd>}
+          </div>
+          <label className="relative flex min-w-0 flex-[1_1_145px] items-center sm:flex-none">
+            <select aria-label="Ordenar catálogo" className={`${control} w-full appearance-none pr-8 font-display uppercase`} value={sort} onChange={event => setSort(event.target.value)}><option value="name">Ordem alfabética</option><option value="reverse">Nome: Z–A</option><option value="index">Nº do catálogo</option></select>
+            <span className="pointer-events-none absolute right-2.5 text-[#75cfef]"><Icon name="down" size={15} /></span>
+          </label>
+          <button onClick={reset} className={`${control} flex-[1_1_auto] font-display uppercase sm:flex-none`}><Icon name="tune" size={16} /> Limpar filtros</button>
+        </div>
 
-    <dialog ref={dialog} aria-labelledby="dialog-title" onClose={() => setPanel(null)} onClick={event => { if (event.target === dialog.current) setPanel(null) }} className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[540px] overflow-auto rounded-[20px] border border-[#e1e8f3] bg-white p-0 text-[#14213e] shadow-2xl backdrop:bg-[#10234c88]">
+        <p aria-live="polite" className="my-2 text-sm text-[#aec8e5]"><strong className="text-[#9ce8ff]">{filtered.length}</strong> de {entries.length} Digimon{query.trim() && <> para “{query.trim()}”</>}</p>
+        {filtered.length === 0 ? <div className="grid justify-items-center gap-3 rounded-lg border border-[#275880] bg-[#071426] px-4 py-12 text-center">
+          <span className="grid h-12 w-12 place-items-center rounded-md border border-[#275880] bg-[#102d4b] text-[#8ae5ff]"><Icon name={nav === 'favorites' && !favorites.length ? 'heart' : 'search'} /></span>
+          <h2 className="font-display text-2xl font-bold">{nav === 'favorites' && !favorites.length ? 'Nenhum favorito salvo' : 'Nenhum Digimon encontrado'}</h2>
+          <p className="text-sm text-[#aec8e5]">{nav === 'favorites' && !favorites.length ? 'Toque no coração ao lado de um Digimon para salvá-lo.' : 'Tente outro nome ou remova os filtros.'}</p>
+          <button className={control} onClick={nav === 'favorites' && !favorites.length ? () => changeView('catalog') : reset}>{nav === 'favorites' && !favorites.length ? 'Ver catálogo' : 'Limpar filtros'}</button>
+        </div> : layout === 'cards' ? <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {filtered.map(entry => <Card key={entry.name} entry={entry} favorite={favorites.includes(entry.name)} onFavorite={() => toggleFavorite(entry.name)} onOpen={() => setPanel(entry)} />)}
+        </div> : <DigimonTable entries={filtered} favorites={favorites} onFavorite={toggleFavorite} onOpen={setPanel} />}
+      </section>
+      <footer className="mt-6 flex flex-wrap items-center justify-between gap-x-4 border-t border-[#25476c] pt-2 text-sm text-[#a3bedb]"><span>Super Rumble Wiki · Projeto de fãs, não oficial.</span><button onClick={() => window.scrollTo({ top: 0 })} className="inline-flex min-h-11 items-center gap-2 rounded-md font-bold text-[#85ddfb]"><Icon name="up" size={16} /> Voltar ao topo</button></footer>
+    </main>
+
+    <dialog ref={dialog} aria-labelledby="dialog-title" onClose={() => setPanel(null)} onClick={event => { if (event.target === dialog.current) setPanel(null) }} className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[540px] overflow-auto rounded-xl border border-[#3a7da9] bg-[#091a31] p-0 text-[#e5f2ff] shadow-[0_0_40px_#16a4ed35] backdrop:bg-[#040b1bd9]">
       {panel && <div className="relative">
-        <button autoFocus onClick={() => setPanel(null)} aria-label="Fechar janela" className="absolute top-3 right-3 z-10 grid h-11 w-11 place-items-center rounded-lg border border-[#e1e8f3] bg-white text-[#435879] hover:bg-[#eef4ff]"><Icon name="close" /></button>
+        <button autoFocus onClick={() => setPanel(null)} aria-label="Fechar janela" className={`${control} absolute top-3 right-3 z-10 h-11 w-11 !px-0`}><Icon name="close" /></button>
         {panel === 'about' ? <div className="space-y-4 p-6 pt-8 sm:p-8">
-          <p className="text-xs font-extrabold tracking-[.14em] text-[#275bdc]">PROJETO DE FÃS</p><h2 id="dialog-title" className="font-display text-3xl font-extrabold">Sobre a Wiki</h2>
-          <p className="text-sm leading-6 text-[#415471]">A Super Rumble Wiki é um guia não oficial em português. Esta versão reúne uma seleção inicial de {digimon.length} fichas e ainda não cobre todo o elenco do jogo.</p>
-          <p className="text-sm leading-6 text-[#415471]">As fichas descrevem as espécies e suas linhas conhecidas na franquia. Requisitos, disponibilidade e ramificações específicas de Super Rumble ainda precisam de confirmação. Os favoritos ficam disponíveis apenas nesta sessão.</p>
-          <a href="https://digi-api.com/" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-bold text-[#2155c9]">Imagens do catálogo: Digi-API <Icon name="external" size={16} /></a>
+          <p className="font-mono text-xs font-bold tracking-[.14em] text-[#81d8f6]">PROJETO DE FÃS</p><h2 id="dialog-title" className="font-display text-3xl font-bold">Sobre a Wiki</h2>
+          <p className="text-sm leading-6 text-[#c6dcf1]">A Super Rumble Wiki é um guia não oficial em português. Esta versão reúne uma seleção inicial de {digimon.length} fichas e ainda não cobre todo o elenco do jogo.</p>
+          <p className="text-sm leading-6 text-[#c6dcf1]">As fichas descrevem as espécies e suas linhas conhecidas na franquia. Requisitos, disponibilidade e ramificações específicas de Super Rumble ainda precisam de confirmação. Os favoritos ficam disponíveis apenas nesta sessão.</p>
+          <a href="https://digi-api.com/" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-bold text-[#88dfff]">Imagens do catálogo: Digi-API <Icon name="external" size={16} /></a>
         </div> : <>
-          <div className="grid h-[210px] place-items-center bg-[radial-gradient(circle,#fff8,transparent_70%)]" style={{ backgroundColor: panel.color }}><Art key={panel.name} entry={panel} className="h-[170px] w-4/5 object-contain drop-shadow-[0_7px_5px_#2c36552b]" /></div>
+          <div className="grid h-[210px] place-items-center border-b border-[#244a72] bg-[radial-gradient(circle,#284e72,#0b1b31_70%)]"><Art key={panel.name} entry={panel} className="h-[170px] w-4/5 object-contain drop-shadow-[0_7px_5px_#040b1d88]" /></div>
           <div className="space-y-4 p-6 sm:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-2"><div><span className="font-mono text-sm font-bold text-[#526583]">{number(panel)}</span><h2 id="dialog-title" className="break-all font-display text-3xl font-extrabold">{panel.name}</h2></div><button aria-pressed={favorites.includes(panel.name)} onClick={() => toggleFavorite(panel.name)} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#e1e8f3] px-3 text-sm font-bold text-[#34517e] hover:bg-[#eef4ff]"><Icon name="heart" size={17} filled={favorites.includes(panel.name)} />{favorites.includes(panel.name) ? 'Salvo' : 'Favoritar'}</button></div>
-            <div className="flex flex-wrap items-center gap-2"><Badge value={panel.stage} kind="stage" /><Badge value={panel.attribute} kind="attribute" /><span className="text-sm font-semibold text-[#526583]">{panel.type}</span></div>
-            <p className="text-sm leading-6 text-[#415471]">{panel.description}</p>
-            <div className="border-t border-[#e1e8f3] pt-4">
-              <h3 className="font-display text-lg font-extrabold">Linha evolutiva de referência</h3>
-              <p className="mt-1 text-sm text-[#526583]">Referência da franquia, não um guia de evolução no jogo.</p>
+            <div className="flex flex-wrap items-center justify-between gap-2"><div><span className="font-mono text-sm font-bold text-[#9ec8e9]">{number(panel)}</span><h2 id="dialog-title" className="font-display text-3xl font-bold">{panel.name}</h2></div><button aria-pressed={favorites.includes(panel.name)} onClick={() => toggleFavorite(panel.name)} className={control}><Icon name="heart" size={17} filled={favorites.includes(panel.name)} />{favorites.includes(panel.name) ? 'Salvo' : 'Favoritar'}</button></div>
+            <div className="flex flex-wrap items-center gap-2"><Badge value={panel.stage} kind="stage" /><Badge value={panel.attribute} kind="attribute" /><span className="text-sm font-semibold text-[#b5cce6]">{panel.type}</span></div>
+            <p className="text-sm leading-6 text-[#c6dcf1]">{panel.description}</p>
+            <div className="border-t border-[#244a72] pt-4">
+              <h3 className="font-display text-lg font-bold">Linha evolutiva de referência</h3>
+              <p className="mt-1 text-sm text-[#b5cce6]">Referência da franquia, não um guia de evolução no jogo.</p>
               <div className="mt-2 flex flex-wrap items-center gap-1">
-                {(lines.find(line => line.includes(panel.name)) || []).map((name, index) => <span key={name} className="inline-flex items-center gap-1">{index > 0 && <Icon name="chevron" size={14} />}<button aria-current={name === panel.name ? 'true' : undefined} className={`min-h-11 rounded-lg px-2 text-sm font-bold ${name === panel.name ? 'bg-[#2159ea] text-white' : 'bg-[#edf3ff] text-[#2555bc] hover:bg-[#dee9ff]'}`} onClick={() => { const entry = digimon.find(item => item.name === name); if (entry) { setPanel(entry); dialog.current?.scrollTo({ top: 0 }) } }}>{name}</button></span>)}
-                {!lines.some(line => line.includes(panel.name)) && <p className="text-sm text-[#526583]">Linha ainda não cadastrada.</p>}
+                {(lines.find(line => line.includes(panel.name)) || []).map((name, index) => <span key={name} className="inline-flex items-center gap-1">{index > 0 && <Icon name="chevron" size={14} />}<button aria-current={name === panel.name ? 'true' : undefined} className={`${control} ${name === panel.name ? activeControl : ''}`} onClick={() => { const entry = digimon.find(item => item.name === name); if (entry) { setPanel(entry); dialog.current?.scrollTo({ top: 0 }) } }}>{name}</button></span>)}
+                {!lines.some(line => line.includes(panel.name)) && <p className="text-sm text-[#b5cce6]">Linha ainda não cadastrada.</p>}
               </div>
             </div>
           </div>
