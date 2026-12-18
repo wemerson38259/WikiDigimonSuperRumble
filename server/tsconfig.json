@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "moduleResolution": "bundler", "lib": ["ES2022"], "types": ["node"] },
+  "include": ["."],
+  "exclude": ["prisma-repository.ts", "index.ts"]
+}
