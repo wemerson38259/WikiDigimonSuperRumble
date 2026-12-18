@@ -35,7 +35,26 @@ const stages = [
 ] as const
 type Stage = typeof stages[number]['name']
 type Attribute = 'Vacina' | 'Dados' | 'Vírus'
-type Entry = { name: string; image?: string; stage: Stage; attribute: Attribute; type: string; color: string; description: string }
+const combatColumns = [
+  ['STRONG', 'strong', 'w-[66px]'],
+  ['WEAK', 'weak', 'w-[60px]'],
+  ['FIELD', 'field', 'w-[88px]'],
+  ['HP', 'hp', 'w-[44px]'],
+  ['SP', 'sp', 'w-[44px]'],
+  ['STR', 'str', 'w-[44px]'],
+  ['INT', 'int', 'w-[44px]'],
+  ['DEF', 'def', 'w-[44px]'],
+  ['RES', 'res', 'w-[44px]'],
+  ['SPD', 'spd', 'w-[44px]'],
+  ['CC', 'cc', 'w-[50px]'],
+  ['DOT', 'dot', 'w-[50px]'],
+  ['DEF BREAK', 'defBreak', 'w-[80px]'],
+  ['SKILL 1', 'skill1', 'w-[88px]'],
+  ['SKILL 2', 'skill2', 'w-[88px]'],
+  ['SKILL 3', 'skill3', 'w-[88px]'],
+] as const
+type CombatField = (typeof combatColumns)[number][1]
+type Entry = { name: string; image?: string; stage: Stage; attribute: Attribute; type: string; color: string; description: string; combat?: Partial<Record<CombatField, string | number>> }
 const digimon: Entry[] = [
   { name: 'Agumon', stage: 'Novato', attribute: 'Vacina', type: 'Réptil', color: '#fff2d9', description: 'Um Digimon parecido com um pequeno dinossauro. É destemido e usa garras afiadas e rajadas de fogo para enfrentar seus adversários.' },
   { name: 'Gabumon', stage: 'Novato', attribute: 'Dados', type: 'Réptil', color: '#e9efff', description: 'Um Digimon tímido que veste uma pele de Garurumon. Por baixo dela, tem a aparência de um pequeno réptil com um chifre na testa.' },
@@ -121,43 +140,35 @@ function Card({ entry, favorite, onFavorite, onOpen }: { entry: Entry; favorite:
 }
 
 function DigimonTable({ entries, favorites, onFavorite, onOpen }: { entries: Entry[]; favorites: string[]; onFavorite: (name: string) => void; onOpen: (entry: Entry) => void }) {
-  const columns = [
-    ['Digimon', 'pl-2.5 md:w-[23%] md:pl-3'],
-    ['Atributo', 'w-[72px] sm:w-32 md:w-[15%]'],
-    ['Estágio', 'hidden w-[15%] sm:table-cell'],
-    ['Tipo', 'hidden w-[18%] md:table-cell'],
-    ['Evolução de referência', 'hidden lg:table-cell'],
-    ['Nº', 'hidden w-18 text-right xl:table-cell'],
-    ['Favoritos', 'w-[46px] sm:w-[54px]'],
-  ]
-  return <div className="rounded-lg border border-[#275580] bg-[#061122]">
-    <table className="w-full table-fixed border-separate border-spacing-0 text-left text-sm">
-      <caption className="sr-only">Fichas do catálogo de Digimon</caption>
-      <thead className="bg-[#0e2440] font-display text-sm leading-tight font-bold tracking-[.07em] text-[#9bc9ee] uppercase">
-        <tr>{columns.map(([title, width], index) => <th key={title} scope="col" className={`border-b border-[#2a5480] py-2.5 ${width} ${index === 0 ? 'rounded-tl-lg' : ''} ${index === columns.length - 1 ? 'rounded-tr-lg' : ''}`}>{index === columns.length - 1 ? <span className="sr-only">{title}</span> : title}</th>)}</tr>
-      </thead>
-      <tbody className="text-[#c6dcf1]">
-        {entries.map(entry => {
-          const line = lines.find(items => items.includes(entry.name))
-          const next = line?.[line.indexOf(entry.name) + 1]
-          const level = stages.find(item => item.name === entry.stage)!
-          return <tr key={entry.name} className="group even:bg-[#081629] hover:bg-[#102641] [&:not(:last-child)>*]:border-b [&>*]:border-[#1b3555]">
-            <th scope="row" className="py-1 pl-2 pr-1 text-left sm:pl-3">
-              <button onClick={() => onOpen(entry)} className="flex min-h-11 w-full items-center gap-2 rounded text-left font-semibold leading-tight text-[#eaf5ff] hover:text-[#8de6ff] sm:gap-3" aria-label={`Ver ficha de ${entry.name}`}>
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded border border-[#2b6191] bg-[radial-gradient(circle,#284b6c,#0b1b31)] sm:h-9 sm:w-9"><Art entry={entry} className="h-7 w-7 object-contain sm:h-8 sm:w-8" /></span>
-                <span className="min-w-0 [overflow-wrap:anywhere]">{entry.name}<span className="mt-0.5 block font-display text-sm leading-tight font-semibold text-[#a1c0df] sm:hidden">{entry.stage}</span></span>
-              </button>
-            </th>
-            <td><span className="inline-flex items-center gap-1.5" aria-label={entry.attribute}><AttributeSigil value={entry.attribute} /><span className="sr-only sm:not-sr-only">{entry.attribute}</span></span></td>
-            <td className="hidden sm:table-cell"><span className="inline-flex items-center gap-2"><span className={`h-1.5 w-1.5 rounded-full ${level.dot}`} />{entry.stage}</span></td>
-            <td className="hidden pr-2 md:table-cell">{entry.type}</td>
-            <td className="hidden pr-2 lg:table-cell">{next ? <span className="inline-flex items-center gap-2"><span className="text-[#64c9f7]"><Icon name="arrow" size={15} /></span>{next}</span> : <span aria-label="Sem evolução seguinte cadastrada" className="text-[#8caac8]">—</span>}</td>
-            <td className="hidden text-right font-mono text-[#9ebbd9] xl:table-cell">{number(entry)}</td>
-            <td className="text-right"><FavoriteButton entry={entry} favorite={favorites.includes(entry.name)} onFavorite={() => onFavorite(entry.name)} className="ml-auto sm:mr-1" /></td>
+  return <div>
+    <p id="combat-table-note" className="mb-2 text-sm text-[#aec8e5]">— indica dados ainda não confirmados. <span className="2xl:hidden">Deslize a tabela para ver mais colunas.</span></p>
+    <div role="region" tabIndex={0} aria-label="Tabela da Digidex" aria-describedby="combat-table-note" className="max-w-full overflow-x-auto rounded-lg border border-[#275580] bg-[#061122] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#85ddfb]">
+      <table className="w-full min-w-[1210px] table-fixed border-separate border-spacing-0 text-left text-sm">
+        <caption className="sr-only">Atributos e dados de combate dos Digimon</caption>
+        <thead className="bg-[#0e2440] font-display text-sm leading-tight font-bold tracking-[.055em] text-[#9bc9ee]">
+          <tr>
+            <th scope="col" className="sticky left-0 z-10 w-[172px] border-b border-[#2a5480] bg-[#0e2440] py-2.5 pl-3 shadow-[1px_0_0_#2a5480] sm:w-[218px]">DIGIMON</th>
+            <th scope="col" className="w-[70px] border-b border-[#2a5480] py-2.5 text-center">TYPE</th>
+            {combatColumns.map(([title, key, width]) => <th key={key} scope="col" className={`${width} whitespace-nowrap border-b border-[#2a5480] px-1 py-2.5 text-center`}>{title}</th>)}
           </tr>
-        })}
-      </tbody>
-    </table>
+        </thead>
+        <tbody className="text-[#c6dcf1]">
+          {entries.map(entry => <tr key={entry.name} className="group bg-[#061122] even:bg-[#081629] hover:bg-[#102641] [&:not(:last-child)>*]:border-b [&>*]:border-[#1b3555]">
+            <th scope="row" className="sticky left-0 z-10 bg-inherit py-1 pl-2 pr-0.5 text-left shadow-[1px_0_0_#1b3555] sm:pl-3">
+              <div className="flex items-center">
+                <button onClick={() => onOpen(entry)} className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded text-left font-semibold leading-tight text-[#eaf5ff] hover:text-[#8de6ff] sm:gap-2.5" aria-label={`Ver ficha de ${entry.name}`}>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded border border-[#2b6191] bg-[radial-gradient(circle,#284b6c,#0b1b31)] sm:h-9 sm:w-9"><Art entry={entry} className="h-6 w-6 object-contain sm:h-8 sm:w-8" /></span>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{entry.name}</span>
+                </button>
+                <FavoriteButton entry={entry} favorite={favorites.includes(entry.name)} onFavorite={() => onFavorite(entry.name)} className="shrink-0" />
+              </div>
+            </th>
+            <td className="text-center"><span className="inline-flex" title={entry.attribute}><AttributeSigil value={entry.attribute} /><span className="sr-only">{entry.attribute}</span></span></td>
+            {combatColumns.map(([, key]) => <td key={key} className="px-1 text-center tabular-nums [overflow-wrap:anywhere]">{entry.combat?.[key] ?? <span className="text-[#8caac8]">—</span>}</td>)}
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
   </div>
 }
 
