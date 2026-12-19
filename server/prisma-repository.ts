@@ -1,4 +1,4 @@
-import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
+import { PrismaLibSql } from '@prisma/adapter-libsql'
 import { PrismaClient } from '../generated/prisma/client'
 import { normalize } from './normalize'
 import { SKILL_SLOTS, type CombatDto, type DigimonDetailDto, type DigimonDto, type Filters, type MetaDto, type Repository } from './types'
@@ -58,7 +58,7 @@ function toDto(row: Row): DigimonDto {
 }
 
 export function createPrismaRepository(url = process.env.DATABASE_URL ?? 'file:./prisma/dev.db'): Repository & { close(): Promise<void> } {
-  const prisma = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url }) })
+  const prisma = new PrismaClient({ adapter: new PrismaLibSql({ url }) })
 
   return {
     async list(filters: Filters) {
